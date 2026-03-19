@@ -3,12 +3,14 @@ package com.training.entities;
 import java.util.HashSet;
 import java.util.Set;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -24,18 +26,23 @@ public class Course {
     private double duration;
     private String affilatedBy;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "student_course",
+            joinColumns = @JoinColumn(name = "course_id"),
+            inverseJoinColumns = @JoinColumn(name = "subject_id")
+        )
     private Set<Subject> subjects = new HashSet<>();
 
     // helper method (VERY IMPORTANT)
     public void addSubject(Subject subject) {
         subjects.add(subject);
-        subject.setCourse(this);
+        subject.getCourse().add(this);
     }
 
     public void removeSubject(Subject subject) {
         subjects.remove(subject);
-        subject.setCourse(null);
+        subject.getCourse().remove(this);
     }
 	public Course(String name, double fee, double duration, String affilatedBy) {
 		super();
@@ -94,6 +101,7 @@ public class Course {
 	}
 
 	public void setSubjects(Set<Subject> subjects) {
+		subjects.forEach((s)->s.getCourse().add(this));
 		this.subjects = subjects;
 	}
 

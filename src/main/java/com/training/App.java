@@ -1,5 +1,6 @@
 package com.training;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -10,6 +11,9 @@ import org.hibernate.Transaction;
 import org.hibernate.exception.ConstraintViolationException;
 
 import com.training.entities.Course;
+import com.training.entities.Department;
+import com.training.entities.StuCredentials;
+import com.training.entities.Student;
 import com.training.entities.Subject;
 import com.training.util.HibernateUtil;
 
@@ -153,18 +157,25 @@ public class App {
 //		} while (choice != 0);
 
 //		 Student stu=new Student("Priyanshi Keshari",12345645L, 'F', 99.4f, 2.47, true,LocalDate.of(2003, 04, 22));
-//
+
 //		 StuCredentials credentials=new StuCredentials("priyanshi@gmail.com","priya@2002",stu);
 
 		Course javaFSD = new Course("Java FullStack", 50000, 16 * 6, "Ducat");
 		Set<Subject> subjects = new HashSet<Subject>();
-		subjects.add(new Subject("Java", List.of("OOP"), 46, 11000));
-		subjects.add(new Subject("React", List.of("States","Props","Context API"), 26, 8000));
-		subjects.add(new Subject("MySQL", List.of("CRUD"), 25, 7000));
+		subjects.add(new Subject("Java", List.of("OOP", "Exception Handling"), 46, 11000));
+		subjects.add(new Subject("React", List.of("States", "Props", "Context API"), 26, 8000));
+		subjects.add(new Subject("MySQL", List.of("CRUD", "stored procedures"), 25, 7000));
 		subjects.forEach(s -> javaFSD.addSubject(s));
-		
-		
-		
+
+		Department dept = new Department("CS", "Shiwangi");
+		Student stu1 = new Student("Priyanshi Keshari", 12345645L, 'F', 99.4f, 2.47, true, LocalDate.of(2003, 04, 22));
+		Student stu2 = new Student("Preeti Singh", 12345645L, 'F', 99.4f, 2.47, true, LocalDate.of(2003, 04, 22));
+
+		dept.setStudents(Set.of(stu1, stu2));
+
+		StuCredentials credentials = new StuCredentials("priyanshi@gmail.com", "priya@2002", stu1);
+		StuCredentials credentials2 = new StuCredentials("preeti@gmail.com", "preeti@2000", stu2);
+
 		SessionFactory sf = HibernateUtil.getSessionFactory();
 
 		Transaction tx = null;
@@ -173,9 +184,14 @@ public class App {
 
 			tx = session.beginTransaction();
 
- //		     session.persist(stu);
-//		     session.persist(credentials);
-	session.persist(javaFSD);
+//		    session.persist(stu);
+			session.persist(credentials);
+			session.persist(credentials2);
+			subjects.forEach(s->{
+				session.persist(s);
+			});
+			session.persist(javaFSD);
+			session.persist(dept);
 
 			tx.commit();
 
@@ -189,8 +205,8 @@ public class App {
 
 		} catch (Exception e) {
 
-			if (tx != null)
-				tx.rollback();
+//			if (tx != null)
+//				tx.rollback();
 			e.printStackTrace();
 		}
 	}
@@ -198,5 +214,4 @@ public class App {
 	// 1 user have only 1 Student Profile
 	// 1 Course can have Many Subjects
 	// Student Many-To-Many Course
-
 }

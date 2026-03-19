@@ -1,14 +1,15 @@
 package com.training.entities;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -27,9 +28,8 @@ public class Subject {
     private double duration;
     private double price;
 
-    @ManyToOne
-    @JoinColumn(name = "course_id") // FK column
-    private Course course;
+   @ManyToMany(mappedBy = "subjects")
+    private Set<Course> courses=new HashSet<Course>();
 
     public Subject() {}
 
@@ -80,13 +80,13 @@ public class Subject {
 	public void setPrice(double price) {
 		this.price = price;
 	}
-
-	public Course getCourse() {
-		return course;
+	public Set<Course> getCourse() {
+		return courses;
 	}
 
-	public void setCourse(Course course) {
-		this.course = course;
+	public void setCourse(Set<Course> courses) {
+//		courses.forEach(c->c.addSubject(this));
+		this.courses = courses;
 	}
 
 	@Override

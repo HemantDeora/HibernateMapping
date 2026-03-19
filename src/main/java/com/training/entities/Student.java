@@ -3,12 +3,13 @@ package com.training.entities;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import org.hibernate.annotations.CurrentTimestamp;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -26,8 +27,16 @@ public class Student
 	private double fee;
 	private boolean isMember;
 	private LocalDate dob;
-	@CurrentTimestamp
 	private LocalDateTime joinedAt;
+	
+	@ManyToOne
+    @JoinColumn(name = "dept_id") // FK
+    private Department dept;
+
+    @PrePersist
+    public void onCreate() {
+        this.joinedAt = LocalDateTime.now();
+    }
 	
 	public Student() {
 	}
@@ -120,6 +129,15 @@ public class Student
 
 	public void setJoinedAt(LocalDateTime joinedAt) {
 		this.joinedAt = joinedAt;
+	}
+	
+
+	public Department getDept() {
+		return dept;
+	}
+
+	public void setDept(Department dept) {
+		this.dept = dept;
 	}
 
 	@Override
